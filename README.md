@@ -1,12 +1,21 @@
-# FSSG – FACET Static Site Generator
+# FSSG | FACET Static Site Generator
 
-**A deterministic static site generator for the AI era.**
+Build a site from local content and templates with the Python
+[FSSG package](./fssg/). Its [parser dependency](./fssg/pyproject.toml)
+is [facet-lang](https://github.com/rokoss21/FACET/tree/main/facet-lang).
+Here, *canonical JSON* refers to the site document read by
+[the generator](./fssg/fssg/core.py), not an AI request.
+
+For AI request contracts, use [facet-fct](https://github.com/rokoss21/facet-compiler#first-request)
+with [FACET 2.1.3 or the opt-in 2.2.0-alpha.11 preview](https://github.com/rokoss21/facet-standard).
+Do not pass a `messages` / `tools` request to the site builder as a page.
+These are separate build pipelines.
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/rokoss21/FACET-FSSG/main/assets/banner.png" alt="FSSG Banner" width="100%" height="auto" style="max-width: 800px;">
   <br>
   <h3>🚀 FACET Static Site Generator</h3>
-  <p><em>Turns FACET canonical JSON into production-grade static websites with byte-for-byte reproducible builds.</em></p>
+  <p><em>Render local FACET content as static pages.</em></p>
   <br>
   <blockquote>
     <p><strong>Build once, trust forever.</strong></p>
@@ -34,7 +43,7 @@
 
 ## What is FSSG?
 
-This repository houses **FSSG (FACET Static Site Generator)**—the deterministic build engine that turns FACET canonical JSON into production-grade static websites. FSSG concentrates on the generator itself: configuration, build pipeline, renderer, and CLI surface. No guesswork, no hidden state, just reproducible artefacts.
+FSSG combines site configuration, page loading, rendering and CLI commands. Keep the content directory and the generator dependencies together when reproducing a build.
 
 > ℹ️ Local development may include a FACET reference checkout for validation, but the `FACET/` tree is git-ignored. Released packages ship only the generator.
 
