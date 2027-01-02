@@ -1,23 +1,12 @@
 """
 FSSG Core - Main processing engine
 
-Handles the complete pipeline:
-1. Parse FACET files to canonical JSON
-2. Validate web contracts
-3. Build routing and redirects
-4. Render to HTML
-5. Optimize and emit assets
+Parse and check legacy site documents before routing, rendering and copying assets.
 """
 
-import json
-import os
-import sys
 from pathlib import Path
 from typing import Dict, List, Any, Optional
-import subprocess
 
-# Import FACET parser
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "FACET" / "facet-lang"))
 try:
     from facet_lang.canon import canonize
     from facet_lang.errors import FacetError
@@ -25,8 +14,8 @@ except ImportError as e:
     raise ImportError(f"Cannot import FACET parser: {e}. Make sure FACET is properly installed.")
 
 from .config import FSSSGConfig
-from .renderer import HTMLRenderer
-from .errors import FSSSGError
+from .renderer import HTMLRenderer, validate_site_document
+from .errors import FSSSGError, ValidationError
 
 
 class FSSSGCore:
@@ -53,14 +42,15 @@ class FSSSGCore:
                 current_file=str(file_path)
             )
 
+            validate_site_document(result)
             return result
 
+        except ValidationError as e:
+            raise ValidationError(f"{file_path}: {e}") from e
         except FacetError as e:
-            raise FSSSGError(f"FACET parsing error in {file_path}: {e}")
+            raise FSSSGError(f"FACET parsing error in {file_path}: {e}") from e
         except Exception as e:
-            print(f"Debug: Full error for {file_path}: {e}")
-            print(f"Debug: Error type: {type(e)}")
-            raise FSSSGError(f"Error processing {file_path}: {e}")
+            raise FSSSGError(f"Error processing {file_path}: {e}") from e
 
     def discover_content(self) -> List[Path]:
         """Discover all FACET files in content directory."""
@@ -85,23 +75,18 @@ class FSSSGCore:
     def build_pages(self, facet_files: List[Path]):
         """Process all FACET files into pages."""
         for file_path in facet_files:
-            if file_path.name == "site.facet":
+            if file_path == Path(self.config.content_dir) / "site.facet":
                 continue  # Already processed
 
-            try:
-                page_data = self.parse_facet_file(file_path)
-
-                # Extract route from file path or meta.slug
-                route = self._determine_route(file_path, page_data)
-
-                self.pages[route] = {
-                    'data': page_data,
-                    'source_file': file_path,
-                    'route': route
-                }
-
-            except Exception as e:
-                print(f"Warning: Failed to process {file_path}: {e}")
+            page_data = self.parse_facet_file(file_path)
+            if file_path.name == "site.facet":
+                continue  # Validate nested site files without creating new pages.
+            route = self._determine_route(file_path, page_data)
+            self.pages[route] = {
+                'data': page_data,
+                'source_file': file_path,
+                'route': route
+            }
 
     def _determine_route(self, file_path: Path, page_data: Dict) -> str:
         """Determine the route for a page."""

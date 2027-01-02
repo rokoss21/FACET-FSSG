@@ -1,0 +1,9 @@
+@meta
+  title: "Field Notes"
+  description: "Research & development"
+  slug: ""
+@vars
+  subject: "Café"
+@body
+  h1: "{{subject}} & code"
+  intro: "Read the guide."

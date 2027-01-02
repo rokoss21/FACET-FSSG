@@ -1,11 +1,10 @@
 """
 FSSG - FACET Static Site Generator
 
-A production-grade static site generator built on deterministic principles.
-Uses FACET v1.1 as the source format and generates optimized HTML.
+Build static HTML from legacy FACET v1.1 site documents.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.1.1a1"
 __author__ = "Emil Rokossovskiy"
 __email__ = "ecsiar@gmail.com"
 

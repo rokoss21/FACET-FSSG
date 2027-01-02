@@ -1,0 +1,52 @@
+{
+  "baseline": "a889bc72193ca9b78fbba724f75bd4015997d7c4",
+  "parser": "100079e510b919fa619540b52f8eb4a0e6ac36d7",
+  "inputs": {
+    "content/guide.facet": "0a811b2d180554bf24d2a33bf9ff9ae8a2952f0f83dd57119356c698fa48114e",
+    "content/index.facet": "f123677b860039db73d4117ba0d597691d0f7e7c6786298c42dbc0b0f9753123",
+    "content/site.facet": "06ec37b1cadb3813df11fb676e9fbb7810a90a8c6a4cb3cf8bc3f9d64e2c5ecf",
+    "public/assets/notes.txt": "aec636fcbde41a631f1f473e622005b5ded3199c8b7e5af3495bec2d360d82ba"
+  },
+  "documents": {
+    "guide.facet": {
+      "meta": {
+        "schema_version": "1.1",
+        "title": "A short guide",
+        "slug": "docs/start"
+      },
+      "body": {
+        "h1": "Start here",
+        "p": "Use < and > as text.",
+        "steps": [
+          "Read",
+          "Build"
+        ]
+      }
+    },
+    "index.facet": {
+      "meta": {
+        "title": "Field Notes",
+        "description": "Research & development",
+        "slug": ""
+      },
+      "body": {
+        "h1": "Café & code",
+        "intro": "Read the guide."
+      }
+    },
+    "site.facet": {
+      "site": {
+        "name": "Field Notes"
+      },
+      "meta": {
+        "schema_version": "1.1",
+        "lang": "en"
+      }
+    }
+  },
+  "outputs": {
+    "index.html": "13889c572e0af336fd1a9e5227e6532c9f97df0a42cf9c4126f0dddf23888a55",
+    "docs/start/index.html": "d16a41a49dc419f77621ec9d1225fb1bac5960d3a83edbc3c9c816394770665c",
+    "assets/notes.txt": "aec636fcbde41a631f1f473e622005b5ded3199c8b7e5af3495bec2d360d82ba"
+  }
+}

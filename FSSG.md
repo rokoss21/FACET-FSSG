@@ -1,10 +1,32 @@
-# 📘 FSSG: Comprehensive Documentation & Specification (v1.1 — Production Grade)
+# FSSG: Site input compatibility and v1.1 design notes
 
-**FSSG (FACET Static Site Generator)** is a deliberately lightweight, deterministic static-site engine. It consumes canonical JSON emitted by the FACET language and produces production-ready artefacts without surprises, hidden state, or runtime side effects.
+## Site input compatibility
 
-> **Mission** – Deliver a publishing toolchain where FACET remains the single, strictly validated source of truth that deterministically compiles into fast, secure, and SEO-optimised static sites.
->
-> **Guiding principle** – `One source → One artefact. No magic. No surprises.`
+**Scope: FSSG 1.1.1a1, legacy HTML pipeline.** The site schema identifier
+is separate from both the package version and any FACET AI language edition.
+This section describes the implemented boundary. The original design notes
+below are not a list of supported features or release guarantees.
+
+- The CLI reads `.facet` files through `facet-lang` and receives a site
+  dictionary. `HTMLRenderer.render_page(page_data, site_data)` accepts
+  parsed dictionaries directly. Neither API converts AI requests to pages.
+- A legacy document may omit its schema marker. The explicit source marker
+  is `@meta` field `schema_version`, exactly the string `"1.1"`.
+  Check every supplied `schema_version` at the root, in `meta` or in
+  `metadata`, and `facet_version` at the root or in `meta`. A conflicting,
+  unknown, null or numeric value is invalid. An ordinary `meta.version`
+  is content, not a schema selector.
+- Reject an AI envelope with `metadata.facet_version` or both `tools` and
+  `messages`. The renderer raises `ValidationError` on incompatible page
+  or site input. CLI `lint` and `build` return 1 for an incompatible source.
+  Parse and version checks precede HTML and asset writes. This is not an
+  atomic deployment: old files may remain and later I/O errors can occur.
+- [The golden site](tests/site/) fixes the UTF-8 input files, intermediate
+  dictionaries and output tree against [a889bc7](https://github.com/rokoss21/FACET-FSSG/commit/a889bc72193ca9b78fbba724f75bd4015997d7c4).
+  [The manifest](tests/golden.json) stores SHA-256 over unmodified file bytes.
+  Compare the historical builder before changing a fixture; never refresh
+  expected hashes from a candidate build as a substitute for review.
+
 
 ## Table of Contents
 1. [Immutable Core Principles](#immutable-core-principles)

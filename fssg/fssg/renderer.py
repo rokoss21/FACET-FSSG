@@ -10,7 +10,32 @@ from pathlib import Path
 import html
 
 from .config import FSSSGConfig
-from .errors import RenderError
+from .errors import RenderError, ValidationError
+
+
+SITE_SCHEMA = "1.1"
+
+
+def validate_site_document(document: Dict[str, Any]) -> None:
+    """Unmarked legacy documents are valid; never infer a site from an AI request."""
+    if not isinstance(document, dict) or not isinstance(document.get("meta", {}), dict):
+        raise ValidationError("Expected an FSSG document with object metadata")
+    metadata = document.get("metadata", {})
+    if ("messages" in document and "tools" in document) or (
+        isinstance(metadata, dict) and "facet_version" in metadata
+    ):
+        raise ValidationError("FACET AI request metadata is not an FSSG site document")
+
+    fields_to_check = [document, document.get("meta", {})]
+    if isinstance(metadata, dict):
+        fields_to_check.append(metadata)
+    for fields in fields_to_check:
+        for key in ("schema_version", "facet_version"):
+            version = fields.get(key, SITE_SCHEMA)
+            if version != SITE_SCHEMA:
+                raise ValidationError(
+                    f"Unsupported FSSG schema version {version!r} in {key}; expected '{SITE_SCHEMA}'"
+                )
 
 
 class HTMLRenderer:
@@ -21,6 +46,8 @@ class HTMLRenderer:
 
     def render_page(self, page_data: Dict[str, Any], site_data: Dict[str, Any]) -> str:
         """Render a complete page to HTML."""
+        validate_site_document(page_data)
+        validate_site_document(site_data)
         try:
             # Extract page metadata
             meta = page_data.get('meta', {})
