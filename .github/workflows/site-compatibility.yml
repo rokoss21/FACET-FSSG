@@ -36,7 +36,8 @@ jobs:
         with:
           python-version: "3.14.7"
       - name: Install only the CLI test dependency
-        run: python -m pip --isolated install --require-hashes --no-deps --only-binary=:all: -r tests/requirements.txt
+        run: |
+          python -m pip --isolated install --require-hashes --no-deps --only-binary=:all: -r tests/requirements.txt
       - name: Verify the golden site against the historical builder
         run: |
           export PYTHONPATH="$PWD/../baseline/fssg:$PWD/../FACET/facet-lang"
